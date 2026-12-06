@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Snake Xenzia: a retro-inspired snake game with solo play and online multiplayer for up to six players.">
+    <title>Snake Xenzia</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="idle">
+<div class="game-container">
+
+    <header class="top">
+        <h1>SNAKE</h1>
+        <div class="score-board">
+            <p>Score: <span id="score">0</span></p>
+            <p>Best: <span id="best-score">0</span></p>
+        </div>
+    </header>
+
+    <main class="layout">
+
+        <section class="board-col">
+            <div class="game-board">
+                <canvas id="game-canvas" width="400" height="400"></canvas>
+            </div>
+
+            <div class="game-buttons">
+                <button id="start-button">START GAME</button>
+                <button id="pause-button" disabled>PAUSE</button>
+                <button id="exit-play" type="button" aria-label="Exit">&#10005;</button>
+            </div>
+
+            <div class="mobile-controls">
+                <button class="control-btn" data-direction="up">▲</button>
+                <div class="control-middle">
+                    <button class="control-btn" data-direction="left">◀</button>
+                    <button class="control-btn" data-direction="down">▼</button>
+                    <button class="control-btn" data-direction="right">▶</button>
+                </div>
+            </div>
+        </section>
+
+        <aside class="side-col">
+
+            <div class="speed-controls">
+                <label for="difficulty">Speed:</label>
+                <select id="difficulty">
+                    <option value="180">Slow</option>
+                    <option value="130" selected>Normal</option>
+                    <option value="90">Fast</option>
+                </select>
+            </div>
+
+            <div class="mp-panel">
+                <h2>ONLINE MULTIPLAYER · UP TO 6</h2>
+                <div class="mp-row mp-join-row">
+                    <button id="mp-host">Host</button>
+                    <input id="mp-code" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters">
+                    <button id="mp-join">Join</button>
+                </div>
+                <div class="mp-row mp-size-row">
+                    <label for="mp-size">Board</label>
+                    <select id="mp-size">
+                        <option value="auto" selected>Auto (by players)</option>
+                        <option value="20">Small 20x20</option>
+                        <option value="40">Large 40x40</option>
+                    </select>
+                </div>
+                <p id="mp-status">Up to 6 players on other devices. Host a room, then share the 4-letter code.</p>
+                <ul id="mp-board"></ul>
+                <div class="mp-row">
+                    <button id="mp-rematch" hidden>Start game</button>
+                    <button id="mp-leave" hidden>Leave</button>
+                </div>
+            </div>
+
+            <details class="customisation-panel" id="style-panel" open>
+                <summary>CHOOSE YOUR STYLE</summary>
+
+                <div class="custom-option">
+                    <label for="visual-mode">Visual Mode</label>
+                    <select id="visual-mode">
+                        <option value="classic">Classic Xenzia</option>
+                        <option value="enhanced">Enhanced</option>
+                    </select>
+                </div>
+
+                <div class="custom-option">
+                    <label for="map-select">Map</label>
+                    <select id="map-select">
+                        <option value="nokia">Classic Nokia</option>
+                        <option value="grass" disabled>Grass (Unlock at 100)</option>
+                        <option value="ocean" disabled>Ocean (Unlock at 200)</option>
+                        <option value="desert" disabled>Desert (Unlock at 300)</option>
+                        <option value="neon" disabled>Neon (Unlock at 400)</option>
+                        <option value="space" disabled>Space (Unlock at 600)</option>
+                    </select>
+                </div>
+
+                <div class="custom-option">
+                    <label for="snake-select">Snake</label>
+                    <select id="snake-select">
+                        <option value="green">Classic Green</option>
+                        <option value="blue" disabled>Blue (Unlock at 50)</option>
+                        <option value="fire" disabled>Fire (Unlock at 150)</option>
+                        <option value="golden" disabled>Golden (Unlock at 300)</option>
+                        <option value="rainbow" disabled>Rainbow (Unlock at 450)</option>
+                    </select>
+                </div>
+
+                <div class="custom-option">
+                    <label for="food-select">Food</label>
+                    <select id="food-select">
+                        <option value="dot">Classic Dot</option>
+                        <option value="apple" disabled>Apple (Unlock at 500)</option>
+                        <option value="berry" disabled>Berry (Unlock at 500)</option>
+                        <option value="diamond" disabled>Diamond (Unlock at 500)</option>
+                    </select>
+                </div>
+            </details>
+
+            <details class="customisation-panel" id="history-panel">
+                <summary>SCORE HISTORY</summary>
+                <p id="history-summary"></p>
+                <ul id="history-list"></ul>
+                <button id="history-clear" class="small-btn">Clear history</button>
+            </details>
+
+            <p class="instructions">
+                Arrows / WASD or swipe to move &middot; Space to pause &middot; R to retry
+            </p>
+        </aside>
+    </main>
+</div>
+
+<div id="rotate-hint">Rotate your phone to landscape for a bigger board &#8635;</div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="scores.js"></script>
+<script src="game.js"></script>
+<script src="mp.js"></script>
+</body>
+</html>
