@@ -1,5 +1,5 @@
 // Service worker: caches the app shell so the game installs and opens offline.
-const CACHE = "snake-xenzia-v4";
+const CACHE = "snake-xenzia-v5";
 const ASSETS = ["./", "index.html", "style.css?v=4", "game.js?v=4", "mp.js?v=4", "scores.js?v=4",
     "manifest.json", "icon.png", "icon-192.png", "apple-touch-icon.png"];
 
