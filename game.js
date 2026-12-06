@@ -37,14 +37,19 @@ function lockLandscape() {
     } catch (e) {}
 }
 
+function unlockOrientation() {
+    try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+}
+unlockOrientation();   // never start a page load locked to landscape
+
 function enterFullscreen() {
     const el = document.documentElement;
     const req = el.requestFullscreen || el.webkitRequestFullscreen;
     try {
         if (!document.fullscreenElement && req) {
             const p = req.call(el);
-            if (p && p.then) p.then(lockLandscape).catch(() => {});
-        } else lockLandscape();
+            if (p && p.catch) p.catch(() => {});
+        }
     } catch (e) {}
 }
 
@@ -1099,6 +1104,7 @@ function startGame() {
     clearInterval(countTimer);
 
     document.body.classList.remove("idle");
+    unlockOrientation();
 
     resetGame();
 

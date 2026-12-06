@@ -396,7 +396,7 @@
         roomCode = Array.from({ length: 4 }, () => ALPHABET[Math.floor(Math.random() * ALPHABET.length)]).join("");
         setStatus("Creating room...");
         peer = new Peer(PREFIX + roomCode, PEER_OPTS);
-        peer.on("open", () => { lobby(); drawBackground(); });
+        peer.on("open", () => { lockLandscape(); lobby(); drawBackground(); });
         peer.on("error", e => {
             if (e.type === "unavailable-id" && (attempt || 0) < 4) host((attempt || 0) + 1);
             else fail(e);
@@ -430,7 +430,7 @@
         peer = new Peer(undefined, PEER_OPTS);
         peer.on("open", () => {
             conn = peer.connect(PREFIX + code, { reliable: true });
-            conn.on("open", () => { clearTimeout(timeout); conn.send({ t: "n", n: myName() }); setStatus("Connected! Waiting for the host to start..."); });
+            conn.on("open", () => { lockLandscape(); clearTimeout(timeout); conn.send({ t: "n", n: myName() }); setStatus("Connected! Waiting for the host to start..."); });
             conn.on("data", m => {
                 if (m.t === "id") me = m.i;
                 else if (m.t === "s") { state = m.s; onState(); }
