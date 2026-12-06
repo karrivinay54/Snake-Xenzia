@@ -386,3 +386,7 @@ body.playing .mp-row button { padding: 6px 8px; font-size: 12px; }
 @media (orientation: portrait) and (pointer: coarse) {
     body.playing #rotate-hint { display: block; position: fixed; top: 44px; left: 50%; transform: translateX(-50%); z-index: 7; background: rgba(0,0,0,0.65); color: #fff; padding: 6px 12px; border-radius: 14px; font-size: 12px; pointer-events: none; white-space: nowrap; }
 }
+
+.mp-name-row { margin-bottom: 8px; }
+.mp-name-row input { flex: 1; min-width: 0; padding: 8px 10px; border: 2px solid #95d5b2; border-radius: 10px; font-size: 14px; }
+body.playing .mp-name-row { display: none; }

@@ -1098,8 +1098,6 @@ function startGame() {
     clearInterval(gameInterval);
     clearInterval(countTimer);
 
-    enterFullscreen();
-    setPlaying(true);
     document.body.classList.remove("idle");
 
     resetGame();

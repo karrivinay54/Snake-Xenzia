@@ -36,3 +36,8 @@ For the most reliable testing, serve the folder over HTTP rather than opening `i
 ## License
 
 No license has been added yet.
+
+## Updates
+- Full-screen/landscape mode now applies only to online multiplayer; solo play stays in the normal layout.
+- Players can name their snake (saved in the browser, shown on tags and the leaderboard).
+- Online play adds STUN and a public TURN relay so players on different networks and countries can connect.

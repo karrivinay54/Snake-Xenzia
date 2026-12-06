@@ -14,6 +14,24 @@
     const COLORS = SKINS.map(k => k === "rainbow" ? "#F43F5E" : snakeThemes[k].body);
     const SPAWNS = [[.2, .2, 1, 0], [.8, .8, -1, 0], [.8, .2, 0, 1], [.2, .8, 0, -1], [.5, .1, 1, 0], [.65, .9, -1, 0]];
     const PREFIX = "snkxz-", ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    const nameInput = $("mp-name");
+    try { nameInput.value = localStorage.getItem("snkxz-name") || ""; } catch (e) {}
+    const clean = s => String(s || "").replace(/[<>&"'`]/g, "").trim().slice(0, 12);
+    const myName = () => {
+        const n = clean(nameInput.value);
+        try { localStorage.setItem("snkxz-name", n); } catch (e) {}
+        return n;
+    };
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const nm = i => (state && state.nm && state.nm[i]) || NAMES[i];
+    const slotNames = [];
+    // STUN + free public TURN relay so players on different networks / countries can connect
+    const PEER_OPTS = { config: { iceServers: [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:global.stun.twilio.com:3478" },
+        { urls: ["turn:openrelay.metered.ca:80", "turn:openrelay.metered.ca:443", "turns:openrelay.metered.ca:443?transport=tcp"],
+          username: "openrelayproject", credential: "openrelayproject" }
+    ] } };
     const DEFAULT_MSG = statusEl.textContent;
 
     window.mpActive = false;
@@ -68,7 +86,7 @@
         const x = Math.round(fx * C), y = Math.round(fy * C);
         return {
             s: [0, 1, 2].map(k => ({ x: x - dx * k, y: y - dy * k })),
-            d: { x: dx, y: dy }, q: [], score: 0, alive: true, slot,
+            d: { x: dx, y: dy }, q: [], score: 0, alive: true, slot, name: slot ? (slotNames[slot] || "") : myName(),
             ghost: [], ghostTtl: 0, deadTick: 0
         };
     }
@@ -182,7 +200,7 @@
     function publish() {
         state = {
             r: g.round, c: g.cells, f: g.foods,
-            s: g.p.map(p => p.s), d: g.p.map(p => p.d),
+            nm: g.p.map(p => p.name), s: g.p.map(p => p.s), d: g.p.map(p => p.d),
             gh: g.p.map(p => p.ghostTtl > 0 ? p.ghost : []), pl: g.places,
             sc: g.p.map(p => p.score), al: g.p.map(p => p.alive),
             cd: g.cd, over: g.over, res: g.res
@@ -218,7 +236,7 @@
         else items.sort((a, b) => b.s - a.s);
         boardEl.innerHTML = items.map(o =>
             '<li class="' + (state.al[o.i] ? "" : "out") + '"><span class="dot" style="background:' + COLORS[o.i] + '"></span>' +
-            (state.pl ? ord(state.pl[o.i]) + " " : "") + (o.i + 1) + " " + NAMES[o.i] + (o.i === me ? " (you)" : "") +
+            (state.pl ? ord(state.pl[o.i]) + " " : "") + esc(nm(o.i)) + (o.i === me ? " (you)" : "") +
             "<b>" + o.s + "</b>" + (state.al[o.i] || state.pl ? "" : " &#9760;") + "</li>").join("");
     }
 
@@ -226,7 +244,7 @@
         setPlaying(true);
         scoreElement.textContent = state.sc[me] || 0;
         renderBoard();
-        setStatus(state.over ? "Round over." : "Room " + roomCode + "  -  you are " + (me + 1) + " " + NAMES[me]);
+        setStatus(state.over ? "Round over." : "Room " + roomCode + "  -  you are " + nm(me) + " (" + NAMES[me] + ")");
         if (role === "host") {
             if (state.over) { startBtn.textContent = "Rematch"; startBtn.hidden = false; }
             else startBtn.hidden = true;
@@ -327,7 +345,7 @@
                 const hx = (s[0].x * gridSize + 10) * k;
                 const gy = s[0].y * gridSize * k;
                 const hy = gy < 16 ? gy + 26 : gy - 3;
-                const label = i === me ? "YOU" : String(i + 1);
+                const label = i === me ? "YOU" : (state.nm && state.nm[i]) || String(i + 1);
                 ctx.strokeStyle = "rgba(255,255,255,0.9)";
                 ctx.strokeText(label, hx, hy);
                 ctx.fillStyle = "#111";
@@ -338,10 +356,10 @@
                 const r = state.res;
                 const pl = state.pl ? state.pl[me] : 0;
                 const title = state.left ? "HOST LEFT" : r === -1 && pl === 1 ? "DRAW" : pl === 1 ? "YOU WIN!" : pl ? ord(pl) + " PLACE" : "GAME OVER";
-                const sub = (r >= 0 ? "Winner: " + (r + 1) + " " + NAMES[r] + "  -  " : "") + "your score " + (state.sc[me] || 0);
+                const sub = (r >= 0 ? "Winner: " + nm(r) + "  -  " : "") + "your score " + (state.sc[me] || 0);
                 overlay("rgba(0,0,0,0.65)", title, sub);
             } else if (state.cd > 0) {
-                overlay("rgba(0,0,0,0.4)", String(state.cd), undefined, "You are " + (me + 1) + " " + NAMES[me]);
+                overlay("rgba(0,0,0,0.4)", String(state.cd), undefined, "You are " + nm(me) + " (" + NAMES[me] + ")");
             } else if (!state.al[me]) {
                 ctx.fillStyle = "rgba(0,0,0,0.6)";
                 ctx.fillRect(100, 8, 200, 24);
@@ -377,7 +395,7 @@
         g = { phase: "lobby", p: [], foods: [], cd: 0, over: false, res: null, round: 0, cells: 20 };
         roomCode = Array.from({ length: 4 }, () => ALPHABET[Math.floor(Math.random() * ALPHABET.length)]).join("");
         setStatus("Creating room...");
-        peer = new Peer(PREFIX + roomCode);
+        peer = new Peer(PREFIX + roomCode, PEER_OPTS);
         peer.on("open", () => { lobby(); drawBackground(); });
         peer.on("error", e => {
             if (e.type === "unavailable-id" && (attempt || 0) < 4) host((attempt || 0) + 1);
@@ -388,9 +406,10 @@
             let slot = 0;
             for (let s = 1; s < MAXP; s++) if (!slots[s]) { slot = s; break; }
             if (!slot) return reject(c);
-            slots[slot] = c;
+            slots[slot] = c; slotNames[slot] = "";
             c.on("data", m => {
-                if (m.t === "d") turn(g.p.findIndex(p => p.slot === slot), m.x, m.y);
+                if (m.t === "n") { slotNames[slot] = clean(m.n); lobby(); }
+                else if (m.t === "d") turn(g.p.findIndex(p => p.slot === slot), m.x, m.y);
             });
             c.on("close", () => { if (slots[slot] === c) guestLeft(slot); });
             if (c.open) lobby(); else c.on("open", lobby);
@@ -407,11 +426,11 @@
         setStatus("Connecting...");
         const timeout = setTimeout(() => {
             if (!conn || !conn.open) leave("Couldn't reach that room. Check the code and try again.");
-        }, 12000);
-        peer = new Peer();
+        }, 20000);
+        peer = new Peer(undefined, PEER_OPTS);
         peer.on("open", () => {
             conn = peer.connect(PREFIX + code, { reliable: true });
-            conn.on("open", () => { clearTimeout(timeout); setStatus("Connected! Waiting for the host to start..."); });
+            conn.on("open", () => { clearTimeout(timeout); conn.send({ t: "n", n: myName() }); setStatus("Connected! Waiting for the host to start..."); });
             conn.on("data", m => {
                 if (m.t === "id") me = m.i;
                 else if (m.t === "s") { state = m.s; onState(); }
